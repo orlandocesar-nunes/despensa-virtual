@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cadastrar alimento — Sua Despensa Virtual</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+  <header class="cabecalho">
+    <a href="index.html" class="marca">sua despensa virtual.</a>
+
+    <nav class="navegacao" aria-label="Navegação principal">
+      <a href="index.html">Início</a>
+      <a href="alimentos.html">Alimentos</a>
+      <a href="receitas.html">Receitas</a>
+      <a href="lista.html">Lista de compras</a>
+    </nav>
+
+    <div class="acoes-usuario">
+      <a href="login.html" class="botao-entrar">Entrar</a>
+      <a href="cadastro.html" class="botao-cadastrar">Cadastre-se</a>
+    </div>
+  </header>
+
+  <main class="pagina-cadastro">
+
+    <section class="cadastro-visual">
+      <img
+        src="assets/cadastro.png"
+        alt="Ilustração de alimentos sendo organizados em uma despensa"
+      >
+    </section>
+
+    <section class="cadastro-formulario" aria-labelledby="titulo-cadastro">
+      <h1 id="titulo-cadastro">Cadastrar alimento</h1>
+
+      <p>
+        Escolha a categoria para ver os alimentos disponíveis.
+      </p>
+
+<form id="formulario-cadastro" novalidate>
+        <div class="campo">
+            <label for="categoria">Categoria</label>
+
+            <select id="categoria" name="categoria" required>
+            <option value="">Selecione uma categoria</option>
+            <option value="frutas">Frutas</option>
+            <option value="verduras">Verduras</option>
+            <option value="laticinios">Laticínios</option>
+            <option value="carnes">Carnes</option>
+            </select>
+        </div>
+
+        <div class="campo">
+            <label for="alimento">Alimento</label>
+
+            <select id="alimento" name="alimento" required disabled>
+            <option value="">Escolha primeiro uma categoria</option>
+            </select>
+        </div>
+
+        <div class="preview-alimento">
+            <img
+            id="imagem-alimento"
+            src="assets/alimentos/padrao.png"
+            alt="Imagem do alimento selecionado"
+            >
+
+            <p id="nome-alimento">
+            Nenhum alimento selecionado
+            </p>
+        </div>
+
+        <div class="campo-duplo">
+            <div class="campo">
+            <label for="quantidade">Quantidade</label>
+
+            <input
+                type="number"
+                id="quantidade"
+                name="quantidade"
+                min="0.01"
+                step="0.01"
+                required
+            >
+            </div>
+
+            <div class="campo">
+            <label for="unidade">Unidade</label>
+
+            <select id="unidade" name="unidade" required>
+                <option value="">Selecione</option>
+                <option value="unidade">Unidade</option>
+                <option value="kg">Quilo</option>
+                <option value="g">Grama</option>
+                <option value="litro">Litro</option>
+                <option value="ml">Mililitro</option>
+                <option value="pacote">Pacote</option>
+                <option value="caixa">Caixa</option>
+            </select>
+            </div>
+        </div>
+
+        <div class="campo">
+            <label for="validade">Data de validade</label>
+
+            <input
+            type="date"
+            id="validade"
+            name="validade"
+            required
+            >
+        </div>
+
+        <button type="submit" class="botao-principal">
+            Cadastrar alimento
+        </button>
+        </form>
+    </section>
+
+  <section class="minha-despensa" aria-labelledby="titulo-despensa">
+    <h2 id="titulo-despensa">Minha despensa</h2>
+
+    <div class="filtros-despensa">
+      <label for="busca">Buscar alimento</label>
+      <input
+        type="search"
+        id="busca"
+        placeholder="Ex.: leite, maçã, frango"
+      >
+
+      <label for="filtro-categoria">Filtrar por categoria</label>
+      <select id="filtro-categoria">
+        <option value="">Todas as categorias</option>
+        <option value="frutas">Frutas</option>
+        <option value="verduras">Verduras</option>
+        <option value="laticinios">Laticínios</option>
+        <option value="carnes">Carnes</option>
+      </select>
+    </div>
+
+    <div id="lista-alimentos" class="lista-alimentos">
+      <!-- Os alimentos serão exibidos aqui pelo JavaScript -->
+    </div>
+
+    <p id="mensagem-vazia" hidden>
+      Sua despensa está vazia. Cadastre seu primeiro alimento acima.
+    </p>
+  </section>
+
+  </main>
+
+
+    <footer class="rodape">
+        <div class="rodape-conteudo">
+
+            <div class="rodape-marca">
+            <p class="rodape-nome">
+                sua despensa virtual.
+            </p>
+
+            <p class="rodape-frase">
+                Menos desperdício,<br>
+                mais possibilidades.
+            </p>
+            </div>
+
+            <nav class="rodape-navegacao" aria-label="Navegação do rodapé">
+            <a href="index.html">Início</a>
+            <a href="alimentos.html">Alimentos</a>
+            <a href="receitas.html">Receitas</a>
+            <a href="lista.html">Lista de compras</a>
+            <a href="login.html">Entrar</a>
+            </nav>
+
+        </div>
+
+        <div class="rodape-base">
+            <p>
+            Projeto acadêmico — 2026
+            </p>
+
+            <p>
+            Feito com atenção à alimentação, sustentabilidade e aconchego.
+            </p>
+        </div>
+    </footer>
+
+<script src="js/cadastro-alimento.js"></script>
+<script src="js/alimentos.js"></script>
+
+</body>
+</html>
