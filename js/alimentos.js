@@ -5,7 +5,6 @@ if (!usuarioLogado) {
 }
 
 const chaveDespensa = `despensa_${usuarioLogado}`;
-
 const listaAlimentos = document.querySelector("#lista-alimentos");
 const busca = document.querySelector("#busca");
 const filtroCategoria = document.querySelector("#filtro-categoria");
@@ -16,137 +15,101 @@ function carregarDespensa() {
 
   if (dados === null) {
     const despensaAntiga = localStorage.getItem("despensa");
-
     if (despensaAntiga !== null) {
       dados = despensaAntiga;
-
       localStorage.setItem(chaveDespensa, dados);
       localStorage.removeItem("despensa");
     }
   }
 
-  return JSON.parse(dados || "[]");
+  try {
+    const lista = JSON.parse(dados || "[]");
+    return Array.isArray(lista) ? lista : [];
+  } catch {
+    return [];
+  }
 }
 
 function calcularDiasRestantes(validade) {
   const hoje = new Date();
   hoje.setHours(0, 0, 0, 0);
-
-  const dataValidade = new Date(validade + "T00:00:00");
-  const diferenca = dataValidade - hoje;
-
-  return Math.ceil(diferenca / (1000 * 60 * 60 * 24));
+  const dataValidade = new Date(`${validade}T00:00:00`);
+  return Math.ceil((dataValidade - hoje) / (1000 * 60 * 60 * 24));
 }
 
 function definirAlerta(diasRestantes) {
-  if (diasRestantes < 0) {
-    return {
-      classe: "vencido",
-      texto: "Vencido"
-    };
-  }
-
-  if (diasRestantes <= 3) {
-    return {
-      classe: "urgente",
-      texto: `Vence em ${diasRestantes} dia(s)`
-    };
-  }
-
-  if (diasRestantes <= 7) {
-    return {
-      classe: "atencao",
-      texto: `Vence em ${diasRestantes} dias`
-    };
-  }
-
-  return {
-    classe: "ok",
-    texto: `Vence em ${diasRestantes} dias`
-  };
+  if (diasRestantes < 0) return { classe: "vencido", texto: "Vencido" };
+  if (diasRestantes <= 3) return { classe: "urgente", texto: `Vence em ${diasRestantes} dia(s)` };
+  if (diasRestantes <= 7) return { classe: "atencao", texto: `Vence em ${diasRestantes} dias` };
+  return { classe: "ok", texto: `Vence em ${diasRestantes} dias` };
 }
 
 function criarCartao(alimento) {
   const diasRestantes = calcularDiasRestantes(alimento.validade);
   const alerta = definirAlerta(diasRestantes);
-
-  const coresCategoria = {
-    frutas: "categoria-frutas",
-    verduras: "categoria-verduras",
-    laticinios: "categoria-laticinios",
-    carnes: "categoria-carnes"
-  };
-
   const artigo = document.createElement("article");
+  artigo.className = `cartao-alimento ${alerta.classe}`;
 
-  artigo.className = `cartao-alimento ${alerta.classe} ${
-    coresCategoria[alimento.categoria] || ""
-  }`;
+  const imagem = document.createElement("img");
+  imagem.src = alimento.imagem || "assets/alimentos/padrao.png";
+  imagem.alt = `Imagem de ${alimento.nome}`;
 
-  artigo.innerHTML = `
-    <img
-      src="${alimento.imagem}"
-      alt="Imagem de ${alimento.nome}"
-    >
+  const informacoes = document.createElement("div");
+  informacoes.className = "cartao-informacoes";
 
-    <div class="cartao-informacoes">
-      <h3>${alimento.nome}</h3>
+  const nome = document.createElement("h3");
+  nome.textContent = alimento.nome;
 
-      <p>
-        ${alimento.quantidade} ${alimento.unidade} •
-        vence em ${new Date(alimento.validade + "T00:00:00")
-          .toLocaleDateString("pt-BR")}
-      </p>
-    </div>
+  const detalhes = document.createElement("p");
+  detalhes.textContent = `${alimento.quantidade} ${alimento.unidade} • vence em ${new Date(`${alimento.validade}T00:00:00`).toLocaleDateString("pt-BR")}`;
 
-    <div class="cartao-status">
-      <span class="selo-validade">
-        ${alerta.texto}
-      </span>
+  informacoes.append(nome, detalhes);
 
-      <button
-        type="button"
-        class="botao-consumir"
-        data-id="${alimento.id}"
-      >
-        Consumi
-      </button>
+  const status = document.createElement("div");
+  status.className = "cartao-status";
 
-      <button
-        type="button"
-        class="botao-remover"
-        data-id="${alimento.id}"
-      >
-        Remover
-      </button>
-    </div>
-  `;
+  const selo = document.createElement("span");
+  selo.className = "selo-validade";
+  selo.textContent = alerta.texto;
 
+  const consumir = document.createElement("button");
+  consumir.type = "button";
+  consumir.className = "botao-consumir";
+  consumir.dataset.id = String(alimento.id);
+  consumir.textContent = "Consumir 1";
+
+  const remover = document.createElement("button");
+  remover.type = "button";
+  remover.className = "botao-remover";
+  remover.dataset.id = String(alimento.id);
+  remover.textContent = "Remover";
+
+  status.append(selo, consumir, remover);
+  artigo.append(imagem, informacoes, status);
   return artigo;
 }
 
 function exibirAlimentos() {
-  const alimentos = carregarDespensa();
+  if (!listaAlimentos || !busca || !filtroCategoria || !mensagemVazia) return;
 
+  const alimentos = carregarDespensa();
   const termo = busca.value.trim().toLowerCase();
   const categoriaSelecionada = filtroCategoria.value;
 
-  const alimentosFiltrados = alimentos.filter((alimento) => {
-    const correspondeBusca = alimento.nome
-      .toLowerCase()
-      .includes(termo);
-
-    const correspondeCategoria =
-      categoriaSelecionada === "" ||
-      alimento.categoria === categoriaSelecionada;
-
+  const alimentosFiltrados = alimentos.filter((item) => {
+    const nome = String(item.nome || "").toLowerCase();
+    const correspondeBusca = nome.includes(termo);
+    const correspondeCategoria = !categoriaSelecionada || item.categoria === categoriaSelecionada;
     return correspondeBusca && correspondeCategoria;
   });
 
-  listaAlimentos.innerHTML = "";
+  listaAlimentos.replaceChildren();
 
   if (alimentosFiltrados.length === 0) {
     mensagemVazia.hidden = false;
+    mensagemVazia.textContent = alimentos.length === 0
+      ? "Sua despensa está vazia. Cadastre seu primeiro alimento acima."
+      : "Nenhum alimento corresponde à busca ou ao filtro.";
     return;
   }
 
@@ -154,67 +117,41 @@ function exibirAlimentos() {
 
   alimentosFiltrados
     .sort((a, b) => new Date(a.validade) - new Date(b.validade))
-    .forEach((alimento) => {
-      listaAlimentos.appendChild(criarCartao(alimento));
-    });
-
-  if (alimentosFiltrados.length === 0) {
-    listaAlimentos.innerHTML = `
-        <p class="mensagem-vazia">
-            Nenhum alimento encontrado.
-        </p>
-    `;
-    return;
-}
+    .forEach((item) => listaAlimentos.appendChild(criarCartao(item)));
 }
 
 listaAlimentos.addEventListener("click", (evento) => {
-  const botao = evento.target.closest("button");
-
-  if (!botao) {
-    return;
-  }
+  const botao = evento.target.closest("button[data-id]");
+  if (!botao || !listaAlimentos.contains(botao)) return;
 
   const id = botao.dataset.id;
   const alimentos = carregarDespensa();
+  const indice = alimentos.findIndex((item) => String(item.id) === id);
+  if (indice === -1) return;
 
-  const alimentoSelecionado = alimentos.find(
-    (alimento) => alimento.id === id
-  );
+  if (botao.classList.contains("botao-consumir")) {
+    const quantidadeAtual = Number(alimentos[indice].quantidade);
 
-  if (!alimentoSelecionado) {
+    if (!Number.isFinite(quantidadeAtual) || quantidadeAtual <= 0) {
+      alert("A quantidade cadastrada não é válida.");
+      return;
+    }
+
+    if (quantidadeAtual > 1) {
+      alimentos[indice].quantidade = quantidadeAtual - 1;
+    } else {
+      alimentos.splice(indice, 1);
+    }
+  } else if (botao.classList.contains("botao-remover")) {
+    alimentos.splice(indice, 1);
+  } else {
     return;
   }
 
-  if (botao.classList.contains("botao-consumir")) {
-    if (alimentoSelecionado.quantidade > 1) {
-      alimentoSelecionado.quantidade -= 1;
-    } else {
-      const indice = alimentos.findIndex(
-        (alimento) => alimento.id === id
-      );
-
-      alimentos.splice(indice, 1);
-    }
-  }
-
-  if (botao.classList.contains("botao-remover")) {
-    const indice = alimentos.findIndex(
-      (alimento) => alimento.id === id
-    );
-
-    alimentos.splice(indice, 1);
-  }
-
-  localStorage.setItem(
-    chaveDespensa,
-    JSON.stringify(alimentos)
-  );
-
+  localStorage.setItem(chaveDespensa, JSON.stringify(alimentos));
   exibirAlimentos();
 });
 
 busca.addEventListener("input", exibirAlimentos);
 filtroCategoria.addEventListener("change", exibirAlimentos);
-
 exibirAlimentos();
