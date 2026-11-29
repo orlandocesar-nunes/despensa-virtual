@@ -1,7 +1,32 @@
+const usuarioLogado = localStorage.getItem("usuarioLogado");
+
+if (!usuarioLogado) {
+  window.location.href = "login.html";
+}
+
+const chaveDespensa = `despensa_${usuarioLogado}`;
+
 const listaAlimentos = document.querySelector("#lista-alimentos");
 const busca = document.querySelector("#busca");
 const filtroCategoria = document.querySelector("#filtro-categoria");
 const mensagemVazia = document.querySelector("#mensagem-vazia");
+
+function carregarDespensa() {
+  let dados = localStorage.getItem(chaveDespensa);
+
+  if (dados === null) {
+    const despensaAntiga = localStorage.getItem("despensa");
+
+    if (despensaAntiga !== null) {
+      dados = despensaAntiga;
+
+      localStorage.setItem(chaveDespensa, dados);
+      localStorage.removeItem("despensa");
+    }
+  }
+
+  return JSON.parse(dados || "[]");
+}
 
 function calcularDiasRestantes(validade) {
   const hoje = new Date();
@@ -52,61 +77,56 @@ function criarCartao(alimento) {
     carnes: "categoria-carnes"
   };
 
-  const nomesCategoria = {
-    frutas: "Frutas",
-    verduras: "Verduras",
-    laticinios: "Laticínios",
-    carnes: "Carnes"
-  };
-
   const artigo = document.createElement("article");
+
   artigo.className = `cartao-alimento ${alerta.classe} ${
     coresCategoria[alimento.categoria] || ""
   }`;
 
   artigo.innerHTML = `
-  <img
-    src="${alimento.imagem}"
-    alt="Imagem de ${alimento.nome}"
-  >
-
-  <div class="cartao-informacoes">
-    <h3>${alimento.nome}</h3>
-    <p>
-      ${alimento.quantidade} ${alimento.unidade} •
-      vence em ${new Date(alimento.validade + "T00:00:00")
-        .toLocaleDateString("pt-BR")}
-    </p>
-  </div>
-
-  <div class="cartao-status">
-    <span class="selo-validade">
-      ${alerta.texto}
-    </span>
-
-    <button
-      type="button"
-      class="botao-consumir"
-      data-id="${alimento.id}"
+    <img
+      src="${alimento.imagem}"
+      alt="Imagem de ${alimento.nome}"
     >
-      Consumi
-    </button>
 
-    <button
-      type="button"
-      class="botao-remover"
-      data-id="${alimento.id}"
-    >
-      Remover
-    </button>
-  </div>
-`;
+    <div class="cartao-informacoes">
+      <h3>${alimento.nome}</h3>
+
+      <p>
+        ${alimento.quantidade} ${alimento.unidade} •
+        vence em ${new Date(alimento.validade + "T00:00:00")
+          .toLocaleDateString("pt-BR")}
+      </p>
+    </div>
+
+    <div class="cartao-status">
+      <span class="selo-validade">
+        ${alerta.texto}
+      </span>
+
+      <button
+        type="button"
+        class="botao-consumir"
+        data-id="${alimento.id}"
+      >
+        Consumi
+      </button>
+
+      <button
+        type="button"
+        class="botao-remover"
+        data-id="${alimento.id}"
+      >
+        Remover
+      </button>
+    </div>
+  `;
 
   return artigo;
 }
 
 function exibirAlimentos() {
-  const alimentos = JSON.parse(localStorage.getItem("despensa")) || [];
+  const alimentos = carregarDespensa();
 
   const termo = busca.value.trim().toLowerCase();
   const categoriaSelecionada = filtroCategoria.value;
@@ -133,27 +153,62 @@ function exibirAlimentos() {
   mensagemVazia.hidden = true;
 
   alimentosFiltrados
-  .sort((a, b) => new Date(a.validade) - new Date(b.validade))
-  .forEach((alimento) => {
-    listaAlimentos.appendChild(criarCartao(alimento));
-  });
+    .sort((a, b) => new Date(a.validade) - new Date(b.validade))
+    .forEach((alimento) => {
+      listaAlimentos.appendChild(criarCartao(alimento));
+    });
+
+  if (alimentosFiltrados.length === 0) {
+    listaAlimentos.innerHTML = `
+        <p class="mensagem-vazia">
+            Nenhum alimento encontrado.
+        </p>
+    `;
+    return;
+}
 }
 
 listaAlimentos.addEventListener("click", (evento) => {
   const botao = evento.target.closest("button");
 
-  if (!botao) return;
+  if (!botao) {
+    return;
+  }
 
   const id = botao.dataset.id;
-  const alimentos = JSON.parse(localStorage.getItem("despensa")) || [];
+  const alimentos = carregarDespensa();
 
-  const alimentosAtualizados = alimentos.filter(
-    (alimento) => alimento.id !== id
+  const alimentoSelecionado = alimentos.find(
+    (alimento) => alimento.id === id
   );
 
+  if (!alimentoSelecionado) {
+    return;
+  }
+
+  if (botao.classList.contains("botao-consumir")) {
+    if (alimentoSelecionado.quantidade > 1) {
+      alimentoSelecionado.quantidade -= 1;
+    } else {
+      const indice = alimentos.findIndex(
+        (alimento) => alimento.id === id
+      );
+
+      alimentos.splice(indice, 1);
+    }
+  }
+
+  if (botao.classList.contains("botao-remover")) {
+    const indice = alimentos.findIndex(
+      (alimento) => alimento.id === id
+    );
+
+    alimentos.splice(indice, 1);
+  }
+
   localStorage.setItem(
-    "despensa",
-    JSON.stringify(alimentosAtualizados)
+    chaveDespensa,
+    JSON.stringify(alimentos)
   );
 
   exibirAlimentos();

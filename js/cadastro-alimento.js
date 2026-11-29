@@ -1,174 +1,186 @@
-const alimentosPorCategoria = {
-  frutas: [
-    { nome: "Maçã", imagem: "assets/alimentos/maca.png" },
-    { nome: "Banana", imagem: "assets/alimentos/banana.png" },
-    { nome: "Laranja", imagem: "assets/alimentos/laranja.png" },
-    { nome: "Mamão", imagem: "assets/alimentos/mamao.png" },
-    { nome: "Morango", imagem: "assets/alimentos/morango.png" }
-  ],
+const formulario = document.querySelector("#formulario-cadastro-usuario");
+const nome = document.querySelector("#nome");
+const email = document.querySelector("#email");
+const senha = document.querySelector("#senha");
+const confirmarSenha = document.querySelector("#confirmar-senha");
 
-  verduras: [
-    { nome: "Alface", imagem: "assets/alimentos/alface.png" },
-    { nome: "Tomate", imagem: "assets/alimentos/tomate.png" },
-    { nome: "Cenoura", imagem: "assets/alimentos/cenoura.png" },
-    { nome: "Brócolis", imagem: "assets/alimentos/brocolis.png" },
-    { nome: "Batata", imagem: "assets/alimentos/batata.png" }
-  ],
+const erroNome = document.querySelector("#erro-nome");
+const erroEmail = document.querySelector("#erro-email");
+const erroSenha = document.querySelector("#erro-senha");
+const erroConfirmarSenha = document.querySelector("#erro-confirmar-senha");
 
-  laticinios: [
-    { nome: "Leite", imagem: "assets/alimentos/leite.png" },
-    { nome: "Queijo", imagem: "assets/alimentos/queijo.png" },
-    { nome: "Iogurte", imagem: "assets/alimentos/iogurte.png" },
-    { nome: "Manteiga", imagem: "assets/alimentos/manteiga.png" },
-    { nome: "Requeijão", imagem: "assets/alimentos/requeijao.png" }
-  ],
-
-  carnes: [
-    { nome: "Frango", imagem: "assets/alimentos/frango.png" },
-    { nome: "Carne bovina", imagem: "assets/alimentos/carne.png" },
-    { nome: "Ovo", imagem: "assets/alimentos/ovo.png" },
-    { nome: "Peixe", imagem: "assets/alimentos/peixe.png" },
-    { nome: "Presunto", imagem: "assets/alimentos/presunto.png" }
-  ]
-};
-
-const formulario = document.querySelector("#formulario-cadastro");
-const categoria = document.querySelector("#categoria");
-const alimento = document.querySelector("#alimento");
-const imagemAlimento = document.querySelector("#imagem-alimento");
-const nomeAlimento = document.querySelector("#nome-alimento");
-const quantidade = document.querySelector("#quantidade");
-const unidade = document.querySelector("#unidade");
-const validade = document.querySelector("#validade");
-
-const imagemPadrao = "assets/alimentos/padrao.png";
-
-function atualizarImagem() {
-  const indiceSelecionado = alimento.value;
-  const itensDaCategoria = alimentosPorCategoria[categoria.value];
-
-  if (!categoria.value || !itensDaCategoria || indiceSelecionado === "") {
-    imagemAlimento.src = imagemPadrao;
-    imagemAlimento.alt = "Imagem do alimento selecionado";
-    nomeAlimento.textContent = "Nenhum alimento selecionado";
-    return;
+function validarCampo(campo, erro, valido, mensagem) {
+  if (valido) {
+    campo.setAttribute("aria-invalid", "false");
+    erro.hidden = true;
+    erro.textContent = "";
+    return true;
   }
 
-  const alimentoSelecionado = itensDaCategoria[Number(indiceSelecionado)];
+  campo.setAttribute("aria-invalid", "true");
+  erro.textContent = mensagem;
+  erro.hidden = false;
 
-  imagemAlimento.src = alimentoSelecionado.imagem;
-  imagemAlimento.alt = `Imagem de ${alimentoSelecionado.nome}`;
-  nomeAlimento.textContent = alimentoSelecionado.nome;
-}
-
-function preencherAlimentos() {
-  alimento.innerHTML = "";
-  alimento.disabled = !categoria.value;
-
-  const opcaoInicial = document.createElement("option");
-  opcaoInicial.value = "";
-  opcaoInicial.textContent = categoria.value
-    ? "Selecione um alimento"
-    : "Escolha primeiro uma categoria";
-
-  alimento.appendChild(opcaoInicial);
-
-  if (!categoria.value) {
-    atualizarImagem();
-    return;
-  }
-
-  alimentosPorCategoria[categoria.value].forEach((item, indice) => {
-    const opcao = document.createElement("option");
-    opcao.value = String(indice);
-    opcao.textContent = item.nome;
-    alimento.appendChild(opcao);
-  });
-
-  atualizarImagem();
+  return false;
 }
 
 function validarFormulario() {
-  let formularioValido = true;
+  const nomeValido = validarCampo(
+    nome,
+    erroNome,
+    nome.value.trim() !== "",
+    "Informe seu nome."
+  );
 
-  const campos = [
-    {
-      elemento: categoria,
-      valido: categoria.value !== ""
-    },
-    {
-      elemento: alimento,
-      valido: alimento.value !== ""
-    },
-    {
-      elemento: quantidade,
-      valido: quantidade.value !== "" && Number(quantidade.value) > 0
-    },
-    {
-      elemento: unidade,
-      valido: unidade.value !== ""
-    },
-    {
-      elemento: validade,
-      valido: validade.value !== ""
-    }
-  ];
+  const emailValido = validarCampo(
+    email,
+    erroEmail,
+    email.value.trim() !== "" && email.checkValidity(),
+    "Informe um e-mail válido, como nome@exemplo.com."
+  );
 
-  campos.forEach((campo) => {
-    if (campo.valido) {
-      campo.elemento.setAttribute("aria-invalid", "false");
-    } else {
-      campo.elemento.setAttribute("aria-invalid", "true");
-      formularioValido = false;
-    }
-  });
+  const senhaValida = validarCampo(
+    senha,
+    erroSenha,
+    senha.value.length >= 8,
+    "A senha deve ter pelo menos 8 caracteres."
+  );
 
-  return formularioValido;
+  const confirmacaoValida = validarCampo(
+    confirmarSenha,
+    erroConfirmarSenha,
+    confirmarSenha.value === senha.value &&
+      confirmarSenha.value !== "",
+    "As senhas não são iguais."
+  );
+
+  return (
+    nomeValido &&
+    emailValido &&
+    senhaValida &&
+    confirmacaoValida
+  );
 }
 
-function salvarAlimento(evento) {
+function gerarSalt() {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+
+  return Array.from(salt)
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+function converterHexadecimalParaBytes(hexadecimal) {
+  const bytes = new Uint8Array(hexadecimal.length / 2);
+
+  for (let i = 0; i < bytes.length; i++) {
+    bytes[i] = parseInt(
+      hexadecimal.substring(i * 2, i * 2 + 2),
+      16
+    );
+  }
+
+  return bytes;
+}
+
+async function gerarHashSenha(senha, saltHexadecimal) {
+  const salt = converterHexadecimalParaBytes(
+    saltHexadecimal
+  );
+
+  const chave = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(senha),
+    "PBKDF2",
+    false,
+    ["deriveBits"]
+  );
+
+  const resultado = await crypto.subtle.deriveBits(
+    {
+      name: "PBKDF2",
+      salt: salt,
+      iterations: 120000,
+      hash: "SHA-256"
+    },
+    chave,
+    256
+  );
+
+  return Array.from(new Uint8Array(resultado))
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+formulario.addEventListener("submit", async (evento) => {
   evento.preventDefault();
 
   const formularioValido = validarFormulario();
 
   if (!formularioValido) {
-    alert("Preencha todos os campos obrigatórios antes de cadastrar.");
+    const primeiroCampoInvalido = document.querySelector(
+      '[aria-invalid="true"]'
+    );
+
+    if (primeiroCampoInvalido) {
+      primeiroCampoInvalido.focus();
+    }
+
     return;
   }
 
-  const alimentoSelecionado =
-    alimentosPorCategoria[categoria.value][Number(alimento.value)];
+  if (!crypto.subtle) {
+    alert(
+      "Não foi possível utilizar a criptografia neste navegador. Abra o projeto pelo localhost."
+    );
 
-  const novoAlimento = {
+    return;
+  }
+
+  const usuarios = JSON.parse(
+    localStorage.getItem("usuarios")
+  ) || [];
+
+  const emailNormalizado = email.value.trim().toLowerCase();
+
+  const emailJaCadastrado = usuarios.some(
+    (usuario) => usuario.email === emailNormalizado
+  );
+
+  if (emailJaCadastrado) {
+    email.setAttribute("aria-invalid", "true");
+    erroEmail.textContent = "Este e-mail já está cadastrado.";
+    erroEmail.hidden = false;
+    email.focus();
+
+    return;
+  }
+
+  const salt = gerarSalt();
+
+  const hashSenha = await gerarHashSenha(
+    senha.value,
+    salt
+  );
+
+  const novoUsuario = {
     id: crypto.randomUUID(),
-    categoria: categoria.value,
-    nome: alimentoSelecionado.nome,
-    imagem: alimentoSelecionado.imagem,
-    quantidade: Number(quantidade.value),
-    unidade: unidade.value,
-    validade: validade.value,
-    status: "ativo"
+    nome: nome.value.trim(),
+    email: emailNormalizado,
+    senhaSalt: salt,
+    senhaHash: hashSenha
   };
 
-  const despensa = JSON.parse(localStorage.getItem("despensa")) || [];
-  despensa.push(novoAlimento);
+  usuarios.push(novoUsuario);
 
-  localStorage.setItem("despensa", JSON.stringify(despensa));
+  localStorage.setItem(
+    "usuarios",
+    JSON.stringify(usuarios)
+  );
 
-  alert("Alimento cadastrado com sucesso!");
+  alert("Conta criada com sucesso!");
 
   formulario.reset();
-  alimento.disabled = true;
 
-  alimento.innerHTML = `
-    <option value="">Escolha primeiro uma categoria</option>
-  `;
-
-  atualizarImagem();
-}
-
-categoria.addEventListener("change", preencherAlimentos);
-alimento.addEventListener("change", atualizarImagem);
-formulario.addEventListener("submit", salvarAlimento);
-
-preencherAlimentos();
+  window.location.href = "login.html";
+});

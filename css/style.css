@@ -53,9 +53,9 @@ textarea:focus-visible {
   text-decoration: none;
   cursor: pointer;
   transition:
-    transform 0.18s ease,
-    box-shadow 0.18s ease,
-    background-color 0.18s ease;
+    transform 1s ease,
+    box-shadow 1s ease,
+    background-color 1s ease;
 }
 
 .botao-principal,
@@ -891,5 +891,223 @@ form input {
   .cartao-receita img {
     width: 100%;
     height: 10rem;
+  }
+}
+
+.pagina-receitas {
+  padding: 3rem 6vw;
+}
+
+.receitas-sugeridas {
+  margin-top: 3rem;
+}
+
+.receitas-sugeridas h1 {
+  font-size: 1.6rem;
+  margin-bottom: 0.5rem;
+}
+
+.receitas-sugeridas > p {
+  max-width: 34rem;
+  margin-bottom: 2rem;
+  color: #4a4a4a;
+}
+
+.lista-receitas {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.cartao-receita {
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+  gap: 1rem;
+  padding: 1rem;
+  background: #fffaf1;
+  border: 1px solid #d8cbb6;
+  border-left: 5px solid #24572e;
+  border-radius: 10px;
+}
+
+.cartao-receita img {
+  width: 7rem;
+  height: 7rem;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.cartao-receita h2 {
+  font-size: 1.1rem;
+  margin-bottom: 0.35rem;
+}
+
+.cartao-receita p {
+  font-size: 0.9rem;
+  color: #4a4a4a;
+}
+
+.ingredientes {
+  margin-top: 0.5rem;
+}
+
+.botao-ver-receita {
+  margin-top: 0.75rem;
+  min-height: 36px;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid #24572e;
+  border-radius: 6px;
+  background: transparent;
+  color: #24572e;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.botao-ver-receita:hover {
+  background: #24572e;
+  color: #fff;
+}
+
+@media (max-width: 640px) {
+  .cartao-receita {
+    grid-template-columns: 1fr;
+  }
+
+  .cartao-receita img {
+    width: 100%;
+    height: 10rem;
+  }
+}
+
+/* MODAL DE RECEITAS */
+
+.modal-receita {
+  width: min(90%, 38rem);
+  max-height: 85vh;
+  margin: auto;
+  padding: 0;
+  border: none;
+  border-radius: 1rem;
+  background: var(--creme-cartao);
+  color: var(--carvao);
+  overflow-y: auto;
+}
+
+.modal-receita::backdrop {
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(3px);
+}
+
+.conteudo-modal-receita {
+  position: relative;
+  padding: 1.5rem;
+}
+
+.imagem-modal-receita {
+  width: 100%;
+  height: 15rem;
+  object-fit: cover;
+  border-radius: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.conteudo-modal-receita h2 {
+  font-size: 1.6rem;
+  color: var(--verde);
+  margin-bottom: 0.75rem;
+}
+
+.conteudo-modal-receita h3 {
+  margin-top: 1.5rem;
+  margin-bottom: 0.75rem;
+  color: var(--verde);
+}
+
+.conteudo-modal-receita p {
+  line-height: 1.6;
+}
+
+.conteudo-modal-receita ul,
+.conteudo-modal-receita ol {
+  padding-left: 1.5rem;
+  line-height: 1.8;
+}
+
+.conteudo-modal-receita li {
+  margin-bottom: 0.5rem;
+}
+
+.fechar-modal-receita {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: none;
+  border-radius: 50%;
+  background: var(--verde);
+  color: white;
+  font-size: 1.5rem;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.fechar-modal-receita:hover {
+  background: var(--terracota);
+}
+
+@media (max-width: 640px) {
+  .conteudo-modal-receita {
+    padding: 1rem;
+  }
+
+  .imagem-modal-receita {
+    height: 12rem;
+  }
+}
+
+.mensagem-vazia {
+    text-align: center;
+    padding: 30px;
+    color: #777;
+    font-size: 16px;
+}
+
+/*CABEÇALHO*/
+.saudacao-usuario {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--carvao);
+}
+
+.botao-sair {
+  min-height: 38px;
+  padding: 0.45rem 1rem;
+  border: 1.5px solid var(--terracota);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--terracota);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease,
+    transform 0.18s ease;
+}
+
+.botao-sair:hover,
+.botao-sair:focus-visible {
+  background: var(--terracota);
+  color: #ffffff;
+  transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .botao-sair {
+    transition: none;
+  }
+
+  .botao-sair:hover {
+    transform: none;
   }
 }

@@ -3,88 +3,111 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
   <title>Entrar — Sua Despensa Virtual</title>
+
   <link rel="stylesheet" href="css/style.css">
 </head>
 
 <body class="pagina-login">
 
   <header class="cabecalho-login">
-    <a href="index.html" class="marca">sua despensa virtual.</a>
+    <a href="index.html" class="marca">
+      sua despensa virtual.
+    </a>
 
     <a href="index.html" class="voltar">
       Voltar ao início
     </a>
   </header>
 
-    <main class="conteudo-login">
+  <main class="conteudo-login">
+
     <section class="cartao-login" aria-labelledby="titulo-login">
-        <h1 id="titulo-login">Entrar na conta</h1>
+      <p class="categoria">
+        Bem-vindo(a) de volta
+      </p>
 
-        <p>
+      <h1 id="titulo-login">
+        Entrar na conta
+      </h1>
+
+      <p class="descricao">
         Acesse sua despensa e acompanhe seus alimentos.
-        </p>
+      </p>
 
-        <form novalidate>
+      <form id="formulario-login" novalidate>
         <div class="campo">
-            <label for="email">E-mail</label>
+          <label for="email">E-mail</label>
 
-            <input
+          <input
             type="email"
             id="email"
             name="email"
+            placeholder="seuemail@exemplo.com"
             autocomplete="email"
             aria-describedby="erro-email"
             required
-            >
+          >
 
-            <p id="erro-email" class="mensagem-erro" hidden>
-            Informe um e-mail válido, como nome@exemplo.com.
-            </p>
+          <p
+            id="erro-email"
+            class="mensagem-erro"
+            hidden
+          ></p>
         </div>
 
         <div class="campo">
-            <label for="senha">Senha</label>
+          <label for="senha">Senha</label>
 
-            <div class="campo-senha">
+          <div class="campo-senha">
             <input
-                type="password"
-                id="senha"
-                name="senha"
-                autocomplete="current-password"
-                aria-describedby="erro-senha"
-                required
+              type="password"
+              id="senha"
+              name="senha"
+              placeholder="Digite sua senha"
+              autocomplete="current-password"
+              aria-describedby="erro-senha"
+              required
             >
 
             <button
-                type="button"
-                class="mostrar-senha"
-                aria-pressed="false"
+              type="button"
+              id="botao-mostrar-senha"
+              class="mostrar-senha"
+              aria-pressed="false"
             >
-                Mostrar senha
+              Mostrar
             </button>
-            </div>
+          </div>
 
-            <p id="erro-senha" class="mensagem-erro" hidden>
-            A senha deve ter pelo menos 8 caracteres.
-            </p>
+          <p
+            id="erro-senha"
+            class="mensagem-erro"
+            hidden
+          ></p>
         </div>
 
         <a href="recuperar-senha.html" class="esqueci-senha">
-            Esqueci minha senha
+          Esqueci minha senha
         </a>
 
         <button type="submit" class="botao-principal">
-            Entrar
+          Entrar
         </button>
-        </form>
+      </form>
 
-        <p class="texto-cadastro">
+      <p class="texto-cadastro">
         Ainda não tem conta?
-        <a href="cadastro.html">Cadastre-se</a>
-        </p>
+        <a href="cadastro.html">
+          Cadastre-se
+        </a>
+      </p>
     </section>
-    </main>
+
+  </main>
+
+  <script src="js/login.js"></script>
 
 </body>
 </html>
