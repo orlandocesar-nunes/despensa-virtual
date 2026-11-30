@@ -5,12 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cadastrar alimento — Sua Despensa Virtual</title>
   <link rel="stylesheet" href="css/style.css">
+  <script src="js/tema.js"></script>
 </head>
 <body>
+  <a class="link-pular" href="#conteudo-principal">Pular para o conteúdo principal</a>
 
   <header class="cabecalho" id="cabecalho"></header>
 
-  <main class="pagina-cadastro">
+  <main id="conteudo-principal" tabindex="-1" class="pagina-cadastro">
 
     <!-- Imagem ao lado do formulário -->
     <section class="cadastro-visual">
@@ -20,7 +22,7 @@
     <!-- Formulário: as opções do campo "Alimento" são criadas por js/alimentos.js -->
     <section class="cadastro-formulario" aria-labelledby="titulo-cadastro">
       <h1 id="titulo-cadastro">Cadastrar alimento</h1>
-      <p>Escolha a categoria para ver os itens disponíveis. Produtos de limpeza também têm o seu cantinho.</p>
+      <p>Escolha a categoria para ver os itens disponíveis. Produtos de limpeza também têm o seu cantinho. Todos os campos são obrigatórios.</p>
 
       <form id="formulario-cadastro" novalidate>
         <div class="campo">
@@ -34,23 +36,26 @@
             <option value="mercado">Mercado</option>
             <option value="limpeza">Limpeza</option>
           </select>
+          <p id="erro-categoria" class="mensagem-erro" hidden></p>
         </div>
 
         <div class="campo">
           <label for="alimento">Item</label>
           <select id="alimento" name="alimento" required disabled></select>
+          <p id="erro-alimento" class="mensagem-erro" hidden></p>
         </div>
 
         <!-- Prévia do alimento escolhido -->
         <div class="preview-alimento">
-          <img id="imagem-alimento" src="assets/alimentos/padrao.png" alt="Imagem do alimento selecionado">
-          <p id="nome-alimento">Nenhum alimento selecionado</p>
+          <img id="imagem-alimento" src="assets/alimentos/padrao.png" alt="">
+          <p id="nome-alimento" aria-live="polite">Nenhum alimento selecionado</p>
         </div>
 
         <div class="campo-duplo">
           <div class="campo">
             <label for="quantidade">Quantidade</label>
             <input type="number" id="quantidade" name="quantidade" min="0.01" step="0.01" required>
+            <p id="erro-quantidade" class="mensagem-erro" hidden></p>
           </div>
 
           <div class="campo">
@@ -65,23 +70,27 @@
               <option value="pacote">Pacote</option>
               <option value="caixa">Caixa</option>
             </select>
+            <p id="erro-unidade" class="mensagem-erro" hidden></p>
           </div>
         </div>
 
         <div class="campo">
           <label for="validade">Data de validade</label>
           <input type="date" id="validade" name="validade" required>
+          <p id="erro-validade" class="mensagem-erro" hidden></p>
         </div>
 
         <button type="submit" class="botao-principal">Cadastrar alimento</button>
       </form>
+
+      <p class="mensagem-sucesso" id="aviso-cadastro" role="status"></p>
     </section>
 
     <!-- Lista de alimentos cadastrados: desenhada por js/alimentos.js -->
     <section class="minha-despensa" aria-labelledby="titulo-despensa">
-      <h2 id="titulo-despensa">Minha despensa</h2>
+      <h2 id="titulo-despensa" tabindex="-1">Minha despensa</h2>
 
-      <div class="filtros-despensa">
+      <div class="filtros-despensa" role="search" aria-label="Filtrar a despensa">
         <label for="busca">Buscar item</label>
         <input type="search" id="busca" placeholder="Ex.: leite, maçã, frango">
 
@@ -102,6 +111,7 @@
       <p id="mensagem-vazia" hidden></p>
     </section>
 
+    <p id="avisos" class="so-leitor" role="status"></p>
   </main>
 
   <footer class="rodape" id="rodape"></footer>

@@ -31,7 +31,6 @@ function atualizarPrevia() {
   const item = alimentoEscolhido();
 
   imagemAlimento.src = item ? item.imagem : imagemPadrao;
-  imagemAlimento.alt = item ? `Imagem de ${item.nome}` : "Imagem do alimento selecionado";
   nomeAlimento.textContent = item ? item.nome : "Nenhum alimento selecionado";
 }
 
@@ -55,19 +54,19 @@ function preencherAlimentos() {
 
 // Marca em vermelho os campos inválidos e devolve true se está tudo certo
 function formularioValido() {
+  // [campo, id da mensagem de erro, está válido?, texto do erro]
   const campos = [
-    [categoria, categoria.value !== ""],
-    [alimento, alimento.value !== ""],
-    [quantidade, Number(quantidade.value) > 0],
-    [unidade, unidade.value !== ""],
-    [validade, validade.value !== ""]
+    [categoria, "erro-categoria", categoria.value !== "", "Escolha uma categoria."],
+    [alimento, "erro-alimento", alimento.value !== "", "Escolha um item."],
+    [quantidade, "erro-quantidade", Number(quantidade.value) > 0, "Informe uma quantidade maior que zero."],
+    [unidade, "erro-unidade", unidade.value !== "", "Escolha uma unidade."],
+    [validade, "erro-validade", validade.value !== "", "Informe a data de validade."]
   ];
 
   let tudoCerto = true;
 
-  for (const [campo, valido] of campos) {
-    campo.setAttribute("aria-invalid", valido ? "false" : "true");
-    if (!valido) tudoCerto = false;
+  for (const [campo, idErro, valido, mensagem] of campos) {
+    if (!validarCampo(campo, document.querySelector(`#${idErro}`), valido, mensagem)) tudoCerto = false;
   }
 
   return tudoCerto;
@@ -77,7 +76,8 @@ formulario.addEventListener("submit", (evento) => {
   evento.preventDefault();
 
   if (!formularioValido()) {
-    alert("Preencha todos os campos obrigatórios antes de cadastrar.");
+    // O foco vai para o primeiro campo com erro; o leitor de tela lê a mensagem dele
+    formulario.querySelector('[aria-invalid="true"]').focus();
     return;
   }
 
@@ -95,7 +95,7 @@ formulario.addEventListener("submit", (evento) => {
   });
 
   salvarDespensa(despensa);
-  alert("Alimento cadastrado com sucesso!");
+  anunciar(document.querySelector("#aviso-cadastro"), `${item.nome} cadastrado na despensa.`);
 
   formulario.reset();
   preencherAlimentos();
@@ -111,6 +111,7 @@ const listaAlimentos = document.querySelector("#lista-alimentos");
 const busca = document.querySelector("#busca");
 const filtroCategoria = document.querySelector("#filtro-categoria");
 const mensagemVazia = document.querySelector("#mensagem-vazia");
+const avisos = document.querySelector("#avisos"); // texto só para leitor de tela
 
 // Quantos dias faltam para vencer (negativo = já venceu)
 function calcularDiasRestantes(dataValidade) {
@@ -143,7 +144,7 @@ function criarCartao(item) {
 
   return `
     <article class="cartao-alimento ${alerta.classe} ${ehLimpeza ? "limpeza" : ""}">
-      <img src="${item.imagem || imagemPadrao}" alt="Imagem de ${item.nome}">
+      <img src="${item.imagem || imagemPadrao}" alt="">
 
       <div class="cartao-informacoes">
         <h3>${item.nome} ${etiqueta}</h3>
@@ -152,8 +153,8 @@ function criarCartao(item) {
 
       <div class="cartao-status">
         <span class="selo-validade">${alerta.texto}</span>
-        <button type="button" class="botao-consumir" data-id="${item.id}">${textoBotao}</button>
-        <button type="button" class="botao-remover" data-id="${item.id}">Remover</button>
+        <button type="button" class="botao-consumir" data-id="${item.id}" aria-label="${textoBotao} de ${item.nome}">${textoBotao}</button>
+        <button type="button" class="botao-remover" data-id="${item.id}" aria-label="Remover ${item.nome} da despensa">Remover</button>
       </div>
     </article>
   `;
@@ -187,16 +188,31 @@ listaAlimentos.addEventListener("click", (evento) => {
   if (!item) return;
 
   const querConsumir = botao.classList.contains("botao-consumir");
+  const classeBotao = querConsumir ? "botao-consumir" : "botao-remover";
+
+  // Remover apaga o dado do usuário: pede confirmação (WCAG 3.3.4)
+  if (!querConsumir && !confirm(`Remover ${item.nome} da despensa?`)) return;
+
+  // Guarda a posição do botão para devolver o foco depois que a lista for redesenhada
+  const posicao = [...listaAlimentos.querySelectorAll(`.${classeBotao}`)].indexOf(botao);
+  let aviso;
 
   if (querConsumir && item.quantidade > 1) {
     item.quantidade -= 1; // gasta uma unidade
+    aviso = `${item.nome}: restam ${item.quantidade} ${item.unidade}.`;
   } else {
     // "Remover", ou consumiu a última unidade: tira o alimento da despensa
     despensa = despensa.filter((i) => i.id !== item.id);
+    aviso = querConsumir ? `${item.nome} acabou e saiu da despensa.` : `${item.nome} removido da despensa.`;
   }
 
   salvarDespensa(despensa);
   exibirDespensa();
+  anunciar(avisos, aviso);
+
+  // A lista foi redesenhada e o botão clicado sumiu: o foco vai para o botão que ocupa o lugar dele
+  const botoes = listaAlimentos.querySelectorAll(`.${classeBotao}`);
+  (botoes[posicao] || botoes[botoes.length - 1] || document.querySelector("#titulo-despensa")).focus();
 });
 
 busca.addEventListener("input", exibirDespensa);

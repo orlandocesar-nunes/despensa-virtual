@@ -23,7 +23,7 @@ function alimentosPrioritarios() {
 function criarCartaoReceita(receita) {
   return `
     <article class="cartao-receita">
-      <img src="${receita.imagem}" alt="Imagem da receita ${receita.nome}">
+      <img src="${receita.imagem}" alt="">
 
       <div class="informacoes-receita">
         <h2>${receita.nome}</h2>
@@ -34,7 +34,8 @@ function criarCartaoReceita(receita) {
           ${receita.ingredientesUsados.join(", ")}
         </p>
 
-        <button type="button" class="botao-ver-receita" data-id="${receita.id}">
+        <button type="button" class="botao-ver-receita" data-id="${receita.id}"
+                aria-label="Ver receita de ${receita.nome}">
           Ver receita
         </button>
       </div>
@@ -92,6 +93,15 @@ function mostrarImagem(indice) {
 
   indicadores.forEach((bolinha, i) => {
     bolinha.classList.toggle("ativo", i === imagemAtual);
+
+    // aria-current diz ao leitor de tela qual é a receita atual
+    if (i === imagemAtual) bolinha.setAttribute("aria-current", "true");
+    else bolinha.removeAttribute("aria-current");
+  });
+
+  // Só o slide visível fica disponível para o leitor de tela
+  faixa.querySelectorAll(".slide").forEach((slide, i) => {
+    slide.setAttribute("aria-hidden", String(i !== imagemAtual));
   });
 }
 
@@ -115,9 +125,9 @@ function abrirReceita(receita) {
     <div class="conteudo-modal-receita">
       <button type="button" class="fechar-modal-receita" aria-label="Fechar receita">×</button>
 
-      <img src="${receita.imagem}" alt="${receita.nome}" class="imagem-modal-receita">
+      <img src="${receita.imagem}" alt="" class="imagem-modal-receita">
 
-      <h2>${receita.nome}</h2>
+      <h2 id="titulo-modal-receita">${receita.nome}</h2>
       <p>${receita.descricao}</p>
 
       <h3>Ingredientes</h3>
@@ -147,4 +157,5 @@ modal.addEventListener("click", (evento) => {
 });
 
 // Ao abrir a página
+mostrarImagem(0); // marca o slide inicial para o leitor de tela
 exibirReceitas();

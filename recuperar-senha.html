@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recuperar senha — Sua Despensa Virtual</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/tema.js"></script>
+</head>
+<body class="pagina-login">
+  <a class="link-pular" href="#conteudo-principal">Pular para o conteúdo principal</a>
+
+  <header class="cabecalho-login">
+    <a href="index.html" class="marca">sua despensa virtual.</a>
+    <div class="acoes-login">
+      <a href="login.html" class="voltar">Voltar ao login</a>
+    </div>
+  </header>
+
+  <main id="conteudo-principal" tabindex="-1" class="conteudo-login">
+    <section class="cartao-login" aria-labelledby="titulo-recuperar">
+      <p class="categoria">Sem problema</p>
+      <h1 id="titulo-recuperar">Recuperar senha</h1>
+
+      <!-- ETAPA 1: informar o e-mail -->
+      <form id="formulario-email" novalidate>
+        <p class="descricao">Informe o e-mail da sua conta e geramos um código para você criar uma nova senha.</p>
+
+        <div class="campo">
+          <label for="email">E-mail</label>
+          <input type="email" id="email" autocomplete="email" required>
+          <p id="erro-email" class="mensagem-erro" hidden></p>
+        </div>
+
+        <button type="submit" class="botao-principal">Gerar código</button>
+      </form>
+
+      <!-- ETAPA 2: código + nova senha (começa escondida) -->
+      <form id="formulario-nova-senha" novalidate hidden>
+        <div class="codigo-simulado" id="codigo-descricao">
+          <p class="codigo-rotulo">Seu código</p>
+          <p class="codigo-valor" id="codigo-exibido"></p>
+          <p class="codigo-nota">
+            Em um site de verdade, ele chegaria por e-mail.
+            Como este projeto não tem servidor, mostramos aqui. Vale por 10 minutos.
+          </p>
+        </div>
+
+        <div class="campo">
+          <label for="codigo">Digite o código</label>
+          <input type="text" id="codigo" inputmode="numeric" maxlength="6" autocomplete="one-time-code" aria-describedby="codigo-descricao" required>
+          <p id="erro-codigo" class="mensagem-erro" hidden></p>
+        </div>
+
+        <div class="campo">
+          <label for="nova-senha">Nova senha</label>
+          <input type="password" id="nova-senha" autocomplete="new-password" aria-describedby="dica-nova-senha" required>
+          <p id="dica-nova-senha" class="dica-campo">Use pelo menos 8 caracteres.</p>
+          <p id="erro-nova-senha" class="mensagem-erro" hidden></p>
+        </div>
+
+        <div class="campo">
+          <label for="confirmar-nova-senha">Confirmar nova senha</label>
+          <input type="password" id="confirmar-nova-senha" autocomplete="new-password" required>
+          <p id="erro-confirmar-nova-senha" class="mensagem-erro" hidden></p>
+        </div>
+
+        <button type="submit" class="botao-principal">Salvar nova senha</button>
+        <button type="button" class="botao-secundario" id="botao-outro-email">Usar outro e-mail</button>
+      </form>
+
+      <p class="mensagem-sucesso" id="mensagem-sucesso" role="status" hidden>
+        Senha alterada! <a href="login.html">Ir para o login</a>
+      </p>
+
+      <p class="texto-cadastro">
+        Lembrou da senha? <a href="login.html">Entrar</a>
+      </p>
+    </section>
+  </main>
+
+  <script src="js/comum.js"></script>
+  <script src="js/recuperar-senha.js"></script>
+</body>
+</html>

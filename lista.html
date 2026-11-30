@@ -5,16 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Lista de compras — Sua Despensa Virtual</title>
   <link rel="stylesheet" href="css/style.css">
+  <script src="js/tema.js"></script>
 </head>
 <body>
+  <a class="link-pular" href="#conteudo-principal">Pular para o conteúdo principal</a>
 
   <header class="cabecalho" id="cabecalho"></header>
 
-  <main class="pagina-lista">
+  <main id="conteudo-principal" tabindex="-1" class="pagina-lista">
     <section class="lista-compras" aria-labelledby="titulo-lista">
-      <h1 id="titulo-lista">Lista de compras</h1>
+      <h1 id="titulo-lista" tabindex="-1">Lista de compras</h1>
 
-      <p>Anote o que falta em casa e marque os itens conforme forem comprados.</p>
+      <p>Anote o que falta em casa e marque os itens conforme forem comprados. Todos os campos são obrigatórios.</p>
 
       <!-- As opções do campo "Item" são criadas por js/lista.js -->
       <form id="formulario-lista" class="formulario-lista" novalidate>
@@ -29,17 +31,20 @@
             <option value="mercado">Mercado</option>
             <option value="limpeza">Limpeza</option>
           </select>
+          <p id="erro-categoria-item" class="mensagem-erro" hidden></p>
         </div>
 
         <div class="campo">
           <label for="item">Item</label>
           <select id="item" name="item" required disabled></select>
+          <p id="erro-item" class="mensagem-erro" hidden></p>
         </div>
 
         <div class="campo">
           <label for="quantidade-item">Quantidade</label>
           <input type="number" id="quantidade-item" name="quantidade-item"
                  min="0.01" step="0.01" value="1" required>
+          <p id="erro-quantidade-item" class="mensagem-erro" hidden></p>
         </div>
 
         <div class="campo">
@@ -69,6 +74,7 @@
         Sua lista de compras está vazia.
       </p>
     </section>
+    <p id="avisos" class="so-leitor" role="status"></p>
   </main>
 
   <footer class="rodape" id="rodape"></footer>

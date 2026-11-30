@@ -11,6 +11,7 @@ const campoQuantidade = document.querySelector("#quantidade-item");
 const campoUnidade = document.querySelector("#unidade-item");
 const listaItens = document.querySelector("#lista-itens");
 const mensagemListaVazia = document.querySelector("#mensagem-lista-vazia");
+const avisos = document.querySelector("#avisos"); // texto só para leitor de tela
 
 // A lista fica salva no navegador com o nome "listaCompras"
 const lerLista = () => lerDados("listaCompras", []);
@@ -42,10 +43,9 @@ function criarItem(item) {
         id="item-${item.id}"
         data-id="${item.id}"
         ${item.comprado ? "checked" : ""}
-        aria-label="Marcar ${item.nome} como comprado"
       >
 
-      <img class="imagem-item" src="${item.imagem}" alt="${item.nome}">
+      <img class="imagem-item" src="${item.imagem}" alt="">
 
       <div class="informacoes-item">
         <label for="item-${item.id}">${item.nome}</label>
@@ -68,6 +68,8 @@ function exibirLista() {
 
   listaItens.innerHTML = lista.map(criarItem).join("");
   mensagemListaVazia.hidden = lista.length > 0;
+
+  atualizarContadorCarrinho(); // mantém a bolinha do carrinho em dia
 }
 
 // Botão "Adicionar"
@@ -79,8 +81,12 @@ formulario.addEventListener("submit", (evento) => {
   const quantidade = Number(campoQuantidade.value);
   const unidade = campoUnidade.value;
 
-  if (!categoria || !nome || !(quantidade > 0) || !unidade) {
-    alert("Preencha todos os campos corretamente.");
+  const categoriaValida = validarCampo(categoriaItem, document.querySelector("#erro-categoria-item"), categoria !== "", "Escolha uma categoria.");
+  const itemValido = validarCampo(campoItem, document.querySelector("#erro-item"), nome !== "", "Escolha um item.");
+  const quantidadeValida = validarCampo(campoQuantidade, document.querySelector("#erro-quantidade-item"), quantidade > 0, "Informe uma quantidade maior que zero.");
+
+  if (!(categoriaValida && itemValido && quantidadeValida)) {
+    formulario.querySelector('[aria-invalid="true"]').focus();
     return;
   }
 
@@ -112,6 +118,7 @@ formulario.addEventListener("submit", (evento) => {
   formulario.reset(); // limpa o formulário (a quantidade volta para 1)
   preencherItens();
   exibirLista();
+  anunciar(avisos, `${nome} adicionado à lista.`);
 });
 
 // Marcar / desmarcar como comprado (o evento "change" vem da caixinha)
@@ -124,6 +131,10 @@ listaItens.addEventListener("change", (evento) => {
 
   salvarLista(lista);
   exibirLista();
+  anunciar(avisos, `${item.nome} ${item.comprado ? "marcado como comprado" : "desmarcado"}.`);
+
+  // A lista foi redesenhada: devolve o foco à mesma caixinha
+  document.querySelector(`#item-${item.id}`).focus();
 });
 
 // Botão "Remover"
@@ -131,8 +142,21 @@ listaItens.addEventListener("click", (evento) => {
   const botao = evento.target.closest(".botao-remover-item");
   if (!botao) return;
 
-  salvarLista(lerLista().filter((item) => item.id !== botao.dataset.id));
+  const item = lerLista().find((i) => i.id === botao.dataset.id);
+  if (!item) return;
+
+  // Remover apaga o dado do usuário: pede confirmação (WCAG 3.3.4)
+  if (!confirm(`Remover ${item.nome} da lista?`)) return;
+
+  const posicao = [...listaItens.querySelectorAll(".botao-remover-item")].indexOf(botao);
+
+  salvarLista(lerLista().filter((i) => i.id !== item.id));
   exibirLista();
+  anunciar(avisos, `${item.nome} removido da lista.`);
+
+  // O botão clicado sumiu: o foco vai para o botão que ocupa o lugar dele
+  const botoes = listaItens.querySelectorAll(".botao-remover-item");
+  (botoes[posicao] || botoes[botoes.length - 1] || document.querySelector("#titulo-lista")).focus();
 });
 
 categoriaItem.addEventListener("change", preencherItens);

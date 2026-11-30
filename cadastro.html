@@ -5,21 +5,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cadastre-se — Sua Despensa Virtual</title>
   <link rel="stylesheet" href="css/style.css">
+  <script src="js/tema.js"></script>
 </head>
 <body class="pagina-login">
+  <a class="link-pular" href="#conteudo-principal">Pular para o conteúdo principal</a>
 
   <header class="cabecalho-login">
     <a href="index.html" class="marca">sua despensa virtual.</a>
-    <a href="index.html" class="voltar">Voltar ao início</a>
+    <div class="acoes-login">
+      <a href="index.html" class="voltar">Voltar ao início</a>
+    </div>
   </header>
 
-  <main class="conteudo-login">
+  <main id="conteudo-principal" tabindex="-1" class="conteudo-login">
     <section class="cartao-login" aria-labelledby="titulo-cadastro">
       <p class="categoria">Crie sua conta</p>
       <h1 id="titulo-cadastro">Cadastre-se</h1>
       <p class="descricao">
         Organize seus alimentos, acompanhe validades
-        e reduza o desperdício em casa.
+        e reduza o desperdício em casa. Todos os campos são obrigatórios.
       </p>
 
       <form id="formulario-cadastro-usuario" novalidate>
@@ -37,7 +41,8 @@
 
         <div class="campo">
           <label for="senha">Senha</label>
-          <input type="password" id="senha" name="senha" autocomplete="new-password" minlength="8" required>
+          <input type="password" id="senha" name="senha" autocomplete="new-password" minlength="8" aria-describedby="dica-senha" required>
+          <p id="dica-senha" class="dica-campo">Use pelo menos 8 caracteres.</p>
           <p id="erro-senha" class="mensagem-erro" hidden></p>
         </div>
 

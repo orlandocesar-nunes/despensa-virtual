@@ -62,5 +62,4 @@ botaoMostrarSenha.addEventListener("click", () => {
 
   senha.type = estaVisivel ? "password" : "text";
   botaoMostrarSenha.textContent = estaVisivel ? "Mostrar" : "Ocultar";
-  botaoMostrarSenha.setAttribute("aria-pressed", String(!estaVisivel));
 });

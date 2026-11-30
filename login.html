@@ -5,15 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Entrar — Sua Despensa Virtual</title>
   <link rel="stylesheet" href="css/style.css">
+  <script src="js/tema.js"></script>
 </head>
 <body class="pagina-login">
+  <a class="link-pular" href="#conteudo-principal">Pular para o conteúdo principal</a>
 
   <header class="cabecalho-login">
     <a href="index.html" class="marca">sua despensa virtual.</a>
-    <a href="index.html" class="voltar">Voltar ao início</a>
+    <div class="acoes-login">
+      <a href="index.html" class="voltar">Voltar ao início</a>
+    </div>
   </header>
 
-  <main class="conteudo-login">
+  <main id="conteudo-principal" tabindex="-1" class="conteudo-login">
     <section class="cartao-login" aria-labelledby="titulo-login">
       <p class="categoria">Bem-vindo(a) de volta</p>
       <h1 id="titulo-login">Entrar na conta</h1>
@@ -33,7 +37,7 @@
           <div class="campo-senha">
             <input type="password" id="senha" name="senha" placeholder="Digite sua senha"
                    autocomplete="current-password" aria-describedby="erro-senha" required>
-            <button type="button" id="botao-mostrar-senha" class="mostrar-senha" aria-pressed="false">
+            <button type="button" id="botao-mostrar-senha" class="mostrar-senha" aria-controls="senha">
               Mostrar
             </button>
           </div>
