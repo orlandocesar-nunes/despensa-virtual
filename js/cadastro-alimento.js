@@ -32,6 +32,17 @@ const alimentosPorCategoria = {
     { nome: "Peixe", imagem: "assets/alimentos/peixe.png" },
     { nome: "Presunto", imagem: "assets/alimentos/presunto.png" }
   ]
+
+  mantimentos: [
+    { nome: "Arroz", arquivo: "assets/alimentos/arroz.png" },
+    { nome: "Feijão", arquivo: "assets/alimentos/feijao.png" },
+    { nome: "Macarrão", arquivo: "assets/alimentos/macarrao.png" },
+    { nome: "Açúcar", arquivo: "assets/alimentos/acucar.png" },
+    { nome: "Café", arquivo: "assets/alimentos/cafe.png" },
+    { nome: "Óleo", arquivo: "assets/alimentos/oleo.png" },
+    { nome: "Sal", arquivo: "assets/alimentos/sal.png" },
+    { nome: "Farinha", arquivo: "assets/alimentos/farinha.png" }
+  ]
 };
 
 const usuarioLogado = localStorage.getItem("usuarioLogado");

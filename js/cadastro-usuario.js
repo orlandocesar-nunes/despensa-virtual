@@ -1,3 +1,9 @@
+/* =====================================================================
+   cadastro-usuario.js — página cadastro.html
+   Valida o formulário e cria a conta do usuário.
+   (usa funções de comum.js)
+   ===================================================================== */
+
 const formulario = document.querySelector("#formulario-cadastro-usuario");
 const nome = document.querySelector("#nome");
 const email = document.querySelector("#email");
@@ -9,93 +15,65 @@ const erroEmail = document.querySelector("#erro-email");
 const erroSenha = document.querySelector("#erro-senha");
 const erroConfirmarSenha = document.querySelector("#erro-confirmar-senha");
 
-function validarCampo(campo, erro, valido, mensagem) {
-  if (valido) {
-    campo.setAttribute("aria-invalid", "false");
-    erro.hidden = true;
-    return true;
-  }
+// Roda quando o usuário clica em "Criar conta"
+formulario.addEventListener("submit", async (evento) => {
+  evento.preventDefault(); // impede a página de recarregar
 
-  campo.setAttribute("aria-invalid", "true");
-  erro.textContent = mensagem;
-  erro.hidden = false;
-  return false;
-}
-
-function validarFormulario() {
+  // 1) Valida cada campo (todos são validados, para mostrar todos os erros de uma vez)
   const nomeValido = validarCampo(
-    nome,
-    erroNome,
+    nome, erroNome,
     nome.value.trim() !== "",
     "Informe seu nome."
   );
-
   const emailValido = validarCampo(
-    email,
-    erroEmail,
+    email, erroEmail,
     email.value.trim() !== "" && email.checkValidity(),
     "Informe um e-mail válido, como nome@exemplo.com."
   );
-
   const senhaValida = validarCampo(
-    senha,
-    erroSenha,
+    senha, erroSenha,
     senha.value.length >= 8,
     "A senha deve ter pelo menos 8 caracteres."
   );
-
   const confirmacaoValida = validarCampo(
-    confirmarSenha,
-    erroConfirmarSenha,
-    confirmarSenha.value === senha.value && confirmarSenha.value !== "",
+    confirmarSenha, erroConfirmarSenha,
+    confirmarSenha.value !== "" && confirmarSenha.value === senha.value,
     "As senhas não são iguais."
   );
 
-  return nomeValido && emailValido && senhaValida && confirmacaoValida;
-}
-
-formulario.addEventListener("submit", (evento) => {
-  evento.preventDefault();
-
-  const formularioValido = validarFormulario();
-
-  if (!formularioValido) {
-    const primeiroCampoInvalido = document.querySelector(
-      '[aria-invalid="true"]'
-    );
-
-    primeiroCampoInvalido.focus();
+  if (!(nomeValido && emailValido && senhaValida && confirmacaoValida)) {
+    document.querySelector('[aria-invalid="true"]').focus();
     return;
   }
 
-  const usuarios = JSON.parse(localStorage.getItem("usuarios")) || [];
+  if (!crypto.subtle) {
+    alert("Não foi possível utilizar a criptografia neste navegador. Abra o projeto pelo localhost.");
+    return;
+  }
 
-  const emailJaCadastrado = usuarios.some(
-    (usuario) => usuario.email === email.value.trim().toLowerCase()
-  );
+  // 2) O e-mail já está em uso?
+  const usuarios = lerDados("usuarios", []);
+  const emailDigitado = email.value.trim().toLowerCase();
 
-  if (emailJaCadastrado) {
-    email.setAttribute("aria-invalid", "true");
-    erroEmail.textContent = "Este e-mail já está cadastrado.";
-    erroEmail.hidden = false;
+  if (usuarios.some((u) => u.email === emailDigitado)) {
+    validarCampo(email, erroEmail, false, "Este e-mail já está cadastrado.");
     email.focus();
     return;
   }
 
-  const novoUsuario = {
+  // 3) Cria o usuário. A senha vira hash + salt (veja gerarHash em comum.js)
+  const salt = crypto.randomUUID();
+
+  usuarios.push({
     id: crypto.randomUUID(),
     nome: nome.value.trim(),
-    email: email.value.trim().toLowerCase(),
-    senha: senha.value
-  };
+    email: emailDigitado,
+    senhaSalt: salt,
+    senhaHash: await gerarHash(senha.value, salt)
+  });
 
-  usuarios.push(novoUsuario);
-
-  localStorage.setItem("usuarios", JSON.stringify(usuarios));
+  salvarDados("usuarios", usuarios);
 
   alert("Conta criada com sucesso!");
-
-  formulario.reset();
-
   window.location.href = "login.html";
 });

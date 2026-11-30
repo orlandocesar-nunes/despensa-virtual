@@ -6,92 +6,31 @@
   <title>Receitas — Sua Despensa Virtual</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
-
 <body>
 
-  <header class="cabecalho">
-      <a href="index.html" class="marca">
-        sua despensa virtual.
-      </a>
-
-      <nav class="navegacao" aria-label="Navegação principal">
-        <a href="index.html">Início</a>
-        <a href="alimentos.html">Alimentos</a>
-        <a href="receitas.html">Receitas</a>
-        <a href="lista.html">Lista de compras</a>
-      </nav>
-
-      <div class="acoes-usuario" id="acoes-usuario">
-        <a href="login.html" class="botao-entrar">
-          Entrar
-        </a>
-
-        <a href="cadastro.html" class="botao-cadastrar">
-          Cadastre-se
-        </a>
-      </div>
-  </header>
+  <header class="cabecalho" id="cabecalho"></header>
 
   <main class="pagina-receitas">
 
+    <!-- Carrossel: as imagens ficam lado a lado e js/receitas.js desloca a faixa -->
     <section class="carrossel-receitas" aria-label="Receitas em destaque">
       <div class="carrossel-imagens" id="carrossel-imagens">
-        <img
-          src="assets/receitas/receita-1.png"
-          alt="Prato de legumes assados no forno"
-          class="imagem-carrossel ativa"
-        >
-
-        <img
-          src="assets/receitas/receita-2.png"
-          alt="Salada colorida com frutas e verduras"
-          class="imagem-carrossel"
-        >
-
-        <img
-          src="assets/receitas/receita-3.png"
-          alt="Omelete com vegetais e queijo"
-          class="imagem-carrossel"
-        >
+        <img src="assets/receitas/receita-1.png" alt="Prato de legumes assados no forno" class="imagem-carrossel">
+        <img src="assets/receitas/receita-2.png" alt="Salada colorida com frutas e verduras" class="imagem-carrossel">
+        <img src="assets/receitas/receita-3.png" alt="Omelete com vegetais e queijo" class="imagem-carrossel">
       </div>
 
-      <button
-        type="button"
-        class="carrossel-botao anterior"
-        aria-label="Receita anterior"
-      >
-        ‹
-      </button>
+      <button type="button" class="carrossel-botao anterior" aria-label="Receita anterior">‹</button>
+      <button type="button" class="carrossel-botao proximo" aria-label="Próxima receita">›</button>
 
-      <button
-        type="button"
-        class="carrossel-botao proximo"
-        aria-label="Próxima receita"
-      >
-        ›
-      </button>
-
-      <div class="carrossel-indicadores" role="tablist">
-        <button
-          type="button"
-          class="indicador ativo"
-          aria-label="Ir para a receita 1"
-        ></button>
-
-        <button
-          type="button"
-          class="indicador"
-          aria-label="Ir para a receita 2"
-        ></button>
-
-        <button
-          type="button"
-          class="indicador"
-          aria-label="Ir para a receita 3"
-        ></button>
+      <div class="carrossel-indicadores">
+        <button type="button" class="indicador ativo" aria-label="Ir para a receita 1"></button>
+        <button type="button" class="indicador" aria-label="Ir para a receita 2"></button>
+        <button type="button" class="indicador" aria-label="Ir para a receita 3"></button>
       </div>
     </section>
 
+    <!-- Receitas sugeridas: desenhadas por js/receitas.js -->
     <section class="receitas-sugeridas" aria-labelledby="titulo-receitas">
       <h1 id="titulo-receitas">Receitas para aproveitar</h1>
 
@@ -100,50 +39,18 @@
         do vencimento na sua despensa.
       </p>
 
-      <div id="lista-receitas" class="lista-receitas">
-        <!-- As receitas serão geradas pelo JavaScript -->
-      </div>
+      <div id="lista-receitas" class="lista-receitas"></div>
     </section>
 
   </main>
 
+  <!-- Janela que mostra a receita completa -->
+  <dialog id="modal-receita" class="modal-receita"></dialog>
 
-<footer class="rodape">
-        <div class="rodape-conteudo">
+  <footer class="rodape" id="rodape"></footer>
 
-            <div class="rodape-marca">
-            <p class="rodape-nome">
-                sua despensa virtual.
-            </p>
-
-            <p class="rodape-frase">
-                Menos desperdício,<br>
-                mais possibilidades.
-            </p>
-            </div>
-
-            <nav class="rodape-navegacao" aria-label="Navegação do rodapé">
-            <a href="index.html">Início</a>
-            <a href="alimentos.html">Alimentos</a>
-            <a href="receitas.html">Receitas</a>
-            <a href="lista.html">Lista de compras</a>
-            <a href="login.html">Entrar</a>
-            </nav>
-
-        </div>
-
-        <div class="rodape-base">
-            <p>
-            Projeto acadêmico — 2026
-            </p>
-
-            <p>
-            Feito com atenção à alimentação, sustentabilidade e aconchego.
-            </p>
-        </div>
-    </footer>
-
-<script src="js/receitas.js"></script>
-<script src="js/cabecalho.js"></script>
+  <script src="js/comum.js"></script>
+  <script src="js/dados.js"></script>
+  <script src="js/receitas.js"></script>
 </body>
 </html>

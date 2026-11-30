@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lista de compras — Sua Despensa Virtual</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="cabecalho" id="cabecalho"></header>
+
+  <main class="pagina-lista">
+    <section class="lista-compras" aria-labelledby="titulo-lista">
+      <h1 id="titulo-lista">Lista de compras</h1>
+
+      <p>Anote o que falta em casa e marque os itens conforme forem comprados.</p>
+
+      <!-- As opções do campo "Item" são criadas por js/lista.js -->
+      <form id="formulario-lista" class="formulario-lista" novalidate>
+        <div class="campo">
+          <label for="categoria-item">Categoria</label>
+          <select id="categoria-item" name="categoria-item" required>
+            <option value="">Selecione uma categoria</option>
+            <option value="frutas">Frutas</option>
+            <option value="verduras">Verduras</option>
+            <option value="laticinios">Laticínios</option>
+            <option value="carnes">Carnes</option>
+            <option value="mercado">Mercado</option>
+            <option value="limpeza">Limpeza</option>
+          </select>
+        </div>
+
+        <div class="campo">
+          <label for="item">Item</label>
+          <select id="item" name="item" required disabled></select>
+        </div>
+
+        <div class="campo">
+          <label for="quantidade-item">Quantidade</label>
+          <input type="number" id="quantidade-item" name="quantidade-item"
+                 min="0.01" step="0.01" value="1" required>
+        </div>
+
+        <div class="campo">
+          <label for="unidade-item">Unidade de medida</label>
+          <select id="unidade-item" name="unidade-item" required>
+            <option value="un">Unidade</option>
+            <option value="kg">Quilograma (kg)</option>
+            <option value="g">Grama (g)</option>
+            <option value="l">Litro (L)</option>
+            <option value="ml">Mililitro (ml)</option>
+            <option value="pacote">Pacote</option>
+            <option value="caixa">Caixa</option>
+            <option value="dúzia">Dúzia</option>
+            <option value="bandeja">Bandeja</option>
+            <option value="lata">Lata</option>
+            <option value="garrafa">Garrafa</option>
+          </select>
+        </div>
+
+        <button type="submit" class="botao-principal">Adicionar</button>
+      </form>
+
+      <!-- Itens da lista: desenhados por js/lista.js -->
+      <div id="lista-itens" class="lista-itens"></div>
+
+      <p id="mensagem-lista-vazia" class="mensagem-vazia" hidden>
+        Sua lista de compras está vazia.
+      </p>
+    </section>
+  </main>
+
+  <footer class="rodape" id="rodape"></footer>
+
+  <script src="js/comum.js"></script>
+  <script src="js/dados.js"></script>
+  <script src="js/lista.js"></script>
+</body>
+</html>

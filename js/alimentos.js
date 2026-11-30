@@ -1,161 +1,207 @@
-(function () {
+/* =====================================================================
+   alimentos.js — página alimentos.html
+   Parte 1: formulário para cadastrar um alimento na despensa.
+   Parte 2: lista "Minha despensa", com busca, filtro e botões.
+   (usa comum.js e dados.js)
+   ===================================================================== */
 
-const usuarioLogado = localStorage.getItem("usuarioLogado");
+exigirLogin(); // sem usuário logado, volta para o login
 
-if (!usuarioLogado) {
-  window.location.href = "login.html";
+const imagemPadrao = "assets/alimentos/padrao.png";
+
+/* ======================= PARTE 1 — CADASTRAR ======================= */
+
+const formulario = document.querySelector("#formulario-cadastro");
+const categoria = document.querySelector("#categoria");
+const alimento = document.querySelector("#alimento");
+const imagemAlimento = document.querySelector("#imagem-alimento");
+const nomeAlimento = document.querySelector("#nome-alimento");
+const quantidade = document.querySelector("#quantidade");
+const unidade = document.querySelector("#unidade");
+const validade = document.querySelector("#validade");
+
+// Devolve o item do catálogo que está escolhido (ou undefined se não há nenhum)
+function alimentoEscolhido() {
+  if (!categoria.value) return undefined;
+  return catalogo[categoria.value].find((item) => item.nome === alimento.value);
 }
 
-const chaveDespensa = `despensa_${usuarioLogado}`;
+// Mostra a foto e o nome do alimento escolhido
+function atualizarPrevia() {
+  const item = alimentoEscolhido();
+
+  imagemAlimento.src = item ? item.imagem : imagemPadrao;
+  imagemAlimento.alt = item ? `Imagem de ${item.nome}` : "Imagem do alimento selecionado";
+  nomeAlimento.textContent = item ? item.nome : "Nenhum alimento selecionado";
+}
+
+// Quando a categoria muda, refaz a lista de alimentos do segundo campo
+function preencherAlimentos() {
+  alimento.disabled = !categoria.value;
+
+  let opcoes = `<option value="">
+    ${categoria.value ? "Selecione um alimento" : "Escolha primeiro uma categoria"}
+  </option>`;
+
+  if (categoria.value) {
+    for (const item of catalogo[categoria.value]) {
+      opcoes += `<option value="${item.nome}">${item.nome}</option>`;
+    }
+  }
+
+  alimento.innerHTML = opcoes;
+  atualizarPrevia();
+}
+
+// Marca em vermelho os campos inválidos e devolve true se está tudo certo
+function formularioValido() {
+  const campos = [
+    [categoria, categoria.value !== ""],
+    [alimento, alimento.value !== ""],
+    [quantidade, Number(quantidade.value) > 0],
+    [unidade, unidade.value !== ""],
+    [validade, validade.value !== ""]
+  ];
+
+  let tudoCerto = true;
+
+  for (const [campo, valido] of campos) {
+    campo.setAttribute("aria-invalid", valido ? "false" : "true");
+    if (!valido) tudoCerto = false;
+  }
+
+  return tudoCerto;
+}
+
+formulario.addEventListener("submit", (evento) => {
+  evento.preventDefault();
+
+  if (!formularioValido()) {
+    alert("Preencha todos os campos obrigatórios antes de cadastrar.");
+    return;
+  }
+
+  const item = alimentoEscolhido();
+  const despensa = lerDespensa();
+
+  despensa.push({
+    id: crypto.randomUUID(),
+    categoria: categoria.value,
+    nome: item.nome,
+    imagem: item.imagem,
+    quantidade: Number(quantidade.value),
+    unidade: unidade.value,
+    validade: validade.value
+  });
+
+  salvarDespensa(despensa);
+  alert("Alimento cadastrado com sucesso!");
+
+  formulario.reset();
+  preencherAlimentos();
+  exibirDespensa(); // atualiza a lista logo abaixo
+});
+
+categoria.addEventListener("change", preencherAlimentos);
+alimento.addEventListener("change", atualizarPrevia);
+
+/* ======================= PARTE 2 — DESPENSA ======================= */
+
 const listaAlimentos = document.querySelector("#lista-alimentos");
 const busca = document.querySelector("#busca");
 const filtroCategoria = document.querySelector("#filtro-categoria");
 const mensagemVazia = document.querySelector("#mensagem-vazia");
 
-function carregarDespensa() {
-  let dados = localStorage.getItem(chaveDespensa);
-
-  if (dados === null) {
-    const despensaAntiga = localStorage.getItem("despensa");
-    if (despensaAntiga !== null) {
-      dados = despensaAntiga;
-      localStorage.setItem(chaveDespensa, dados);
-      localStorage.removeItem("despensa");
-    }
-  }
-
-  try {
-    const lista = JSON.parse(dados || "[]");
-    return Array.isArray(lista) ? lista : [];
-  } catch {
-    return [];
-  }
-}
-
-function calcularDiasRestantes(validade) {
+// Quantos dias faltam para vencer (negativo = já venceu)
+function calcularDiasRestantes(dataValidade) {
   const hoje = new Date();
-  hoje.setHours(0, 0, 0, 0);
-  const dataValidade = new Date(`${validade}T00:00:00`);
-  return Math.ceil((dataValidade - hoje) / (1000 * 60 * 60 * 24));
+  hoje.setHours(0, 0, 0, 0); // zera a hora para contar só os dias
+
+  const vencimento = new Date(`${dataValidade}T00:00:00`);
+  const milissegundosPorDia = 1000 * 60 * 60 * 24;
+
+  return Math.ceil((vencimento - hoje) / milissegundosPorDia);
 }
 
-function definirAlerta(diasRestantes) {
-  if (diasRestantes < 0) return { classe: "vencido", texto: "Vencido" };
-  if (diasRestantes <= 3) return { classe: "urgente", texto: `Vence em ${diasRestantes} dia(s)` };
-  if (diasRestantes <= 7) return { classe: "atencao", texto: `Vence em ${diasRestantes} dias` };
-  return { classe: "ok", texto: `Vence em ${diasRestantes} dias` };
+// Escolhe a cor (classe CSS) e o texto do aviso de validade
+function definirAlerta(dias) {
+  if (dias < 0) return { classe: "vencido", texto: "Vencido" };
+  if (dias <= 3) return { classe: "urgente", texto: `Vence em ${dias} dia(s)` };
+  if (dias <= 7) return { classe: "atencao", texto: `Vence em ${dias} dias` };
+  return { classe: "ok", texto: `Vence em ${dias} dias` };
 }
 
-function criarCartao(alimento) {
-  const diasRestantes = calcularDiasRestantes(alimento.validade);
-  const alerta = definirAlerta(diasRestantes);
-  const artigo = document.createElement("article");
-  artigo.className = `cartao-alimento ${alerta.classe}`;
+// Monta o HTML do cartão de um alimento
+function criarCartao(item) {
+  const alerta = definirAlerta(calcularDiasRestantes(item.validade));
+  const dataBR = new Date(`${item.validade}T00:00:00`).toLocaleDateString("pt-BR");
 
-  const imagem = document.createElement("img");
-  imagem.src = alimento.imagem || "assets/alimentos/padrao.png";
-  imagem.alt = `Imagem de ${alimento.nome}`;
+  // Produtos de limpeza ganham uma etiqueta e o botão "Usar 1" (em vez de "Consumir 1")
+  const ehLimpeza = item.categoria === "limpeza";
+  const etiqueta = ehLimpeza ? `<span class="etiqueta-limpeza">Limpeza</span>` : "";
+  const textoBotao = ehLimpeza ? "Usar 1" : "Consumir 1";
 
-  const informacoes = document.createElement("div");
-  informacoes.className = "cartao-informacoes";
+  return `
+    <article class="cartao-alimento ${alerta.classe} ${ehLimpeza ? "limpeza" : ""}">
+      <img src="${item.imagem || imagemPadrao}" alt="Imagem de ${item.nome}">
 
-  const nome = document.createElement("h3");
-  nome.textContent = alimento.nome;
+      <div class="cartao-informacoes">
+        <h3>${item.nome} ${etiqueta}</h3>
+        <p>${item.quantidade} ${item.unidade} • vence em ${dataBR}</p>
+      </div>
 
-  const detalhes = document.createElement("p");
-  detalhes.textContent = `${alimento.quantidade} ${alimento.unidade} • vence em ${new Date(`${alimento.validade}T00:00:00`).toLocaleDateString("pt-BR")}`;
-
-  informacoes.append(nome, detalhes);
-
-  const status = document.createElement("div");
-  status.className = "cartao-status";
-
-  const selo = document.createElement("span");
-  selo.className = "selo-validade";
-  selo.textContent = alerta.texto;
-
-  const consumir = document.createElement("button");
-  consumir.type = "button";
-  consumir.className = "botao-consumir";
-  consumir.dataset.id = String(alimento.id);
-  consumir.textContent = "Consumir 1";
-
-  const remover = document.createElement("button");
-  remover.type = "button";
-  remover.className = "botao-remover";
-  remover.dataset.id = String(alimento.id);
-  remover.textContent = "Remover";
-
-  status.append(selo, consumir, remover);
-  artigo.append(imagem, informacoes, status);
-  return artigo;
+      <div class="cartao-status">
+        <span class="selo-validade">${alerta.texto}</span>
+        <button type="button" class="botao-consumir" data-id="${item.id}">${textoBotao}</button>
+        <button type="button" class="botao-remover" data-id="${item.id}">Remover</button>
+      </div>
+    </article>
+  `;
 }
 
-function exibirAlimentos() {
-  if (!listaAlimentos || !busca || !filtroCategoria || !mensagemVazia) return;
+// Desenha a lista na tela, respeitando a busca e o filtro de categoria
+function exibirDespensa() {
+  const despensa = lerDespensa();
+  const termoBusca = busca.value.trim().toLowerCase();
 
-  const alimentos = carregarDespensa();
-  const termo = busca.value.trim().toLowerCase();
-  const categoriaSelecionada = filtroCategoria.value;
+  const filtrados = despensa
+    .filter((item) => item.nome.toLowerCase().includes(termoBusca))
+    .filter((item) => !filtroCategoria.value || item.categoria === filtroCategoria.value)
+    .sort((a, b) => new Date(a.validade) - new Date(b.validade)); // quem vence primeiro aparece primeiro
 
-  const alimentosFiltrados = alimentos.filter((item) => {
-    const nome = String(item.nome || "").toLowerCase();
-    const correspondeBusca = nome.includes(termo);
-    const correspondeCategoria = !categoriaSelecionada || item.categoria === categoriaSelecionada;
-    return correspondeBusca && correspondeCategoria;
-  });
+  listaAlimentos.innerHTML = filtrados.map(criarCartao).join("");
 
-  listaAlimentos.replaceChildren();
-
-  if (alimentosFiltrados.length === 0) {
-    mensagemVazia.hidden = false;
-    mensagemVazia.textContent = alimentos.length === 0
-      ? "Sua despensa está vazia. Cadastre seu primeiro alimento acima."
-      : "Nenhum alimento corresponde à busca ou ao filtro.";
-    return;
-  }
-
-  mensagemVazia.hidden = true;
-
-  alimentosFiltrados
-    .sort((a, b) => new Date(a.validade) - new Date(b.validade))
-    .forEach((item) => listaAlimentos.appendChild(criarCartao(item)));
+  mensagemVazia.hidden = filtrados.length > 0;
+  mensagemVazia.textContent = despensa.length === 0
+    ? "Sua despensa está vazia. Cadastre seu primeiro alimento acima."
+    : "Nenhum alimento corresponde à busca ou ao filtro.";
 }
 
+// Um único "ouvinte" na lista inteira trata os botões de todos os cartões
 listaAlimentos.addEventListener("click", (evento) => {
   const botao = evento.target.closest("button[data-id]");
-  if (!botao || !listaAlimentos.contains(botao)) return;
+  if (!botao) return;
 
-  const id = botao.dataset.id;
-  const alimentos = carregarDespensa();
-  const indice = alimentos.findIndex((item) => String(item.id) === id);
-  if (indice === -1) return;
+  let despensa = lerDespensa();
+  const item = despensa.find((i) => i.id === botao.dataset.id);
+  if (!item) return;
 
-  if (botao.classList.contains("botao-consumir")) {
-    const quantidadeAtual = Number(alimentos[indice].quantidade);
+  const querConsumir = botao.classList.contains("botao-consumir");
 
-    if (!Number.isFinite(quantidadeAtual) || quantidadeAtual <= 0) {
-      alert("A quantidade cadastrada não é válida.");
-      return;
-    }
-
-    if (quantidadeAtual > 1) {
-      alimentos[indice].quantidade = quantidadeAtual - 1;
-    } else {
-      alimentos.splice(indice, 1);
-    }
-  } else if (botao.classList.contains("botao-remover")) {
-    alimentos.splice(indice, 1);
+  if (querConsumir && item.quantidade > 1) {
+    item.quantidade -= 1; // gasta uma unidade
   } else {
-    return;
+    // "Remover", ou consumiu a última unidade: tira o alimento da despensa
+    despensa = despensa.filter((i) => i.id !== item.id);
   }
 
-  localStorage.setItem(chaveDespensa, JSON.stringify(alimentos));
-  exibirAlimentos();
+  salvarDespensa(despensa);
+  exibirDespensa();
 });
 
-busca.addEventListener("input", exibirAlimentos);
-filtroCategoria.addEventListener("change", exibirAlimentos);
-exibirAlimentos();
+busca.addEventListener("input", exibirDespensa);
+filtroCategoria.addEventListener("change", exibirDespensa);
 
-})();
+// Ao abrir a página, prepara o formulário e mostra a despensa
+preencherAlimentos();
+exibirDespensa();
