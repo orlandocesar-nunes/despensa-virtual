@@ -8,6 +8,8 @@
 
 const listaReceitas = document.querySelector("#lista-receitas");
 
+exigirLogin();
+
 /* ======================= PARTE 1 — SUGESTÕES ======================= */
 
 // Nomes dos 5 alimentos da despensa que vencem primeiro
@@ -54,16 +56,24 @@ function exibirReceitas() {
     return;
   }
 
-  const sugeridas = receitas
-    // para cada receita, separa os ingredientes que o usuário tem
-    .map((receita) => ({
-      ...receita,
-      ingredientesUsados: receita.ingredientes.filter((ing) => prioritarios.includes(ing))
-    }))
-    // descarta receitas sem nenhum ingrediente em comum
-    .filter((receita) => receita.ingredientesUsados.length > 0)
-    // as receitas que usam mais ingredientes vêm primeiro
-    .sort((a, b) => b.ingredientesUsados.length - a.ingredientesUsados.length);
+  // Guarda apenas receitas que aproveitam alimentos da despensa.
+  const sugeridas = [];
+
+  for (const receita of receitas) {
+    const ingredientesDisponiveis = receita.ingredientes.filter((ingrediente) =>
+      prioritarios.includes(ingrediente)
+    );
+
+    if (ingredientesDisponiveis.length > 0) {
+      sugeridas.push({
+        ...receita,
+        ingredientesUsados: ingredientesDisponiveis
+      });
+    }
+  }
+
+  // Mostra primeiro as receitas que aproveitam mais ingredientes.
+  sugeridas.sort((a, b) => b.ingredientesUsados.length - a.ingredientesUsados.length);
 
   if (sugeridas.length === 0) {
     listaReceitas.innerHTML = `

@@ -112,6 +112,57 @@
 
   <footer class="rodape" id="rodape"></footer>
 
+  <!-- Barra de acessibilidade -->
+<div class="barra-acessibilidade" id="barra-acessibilidade">
+
+    <button class="acessibilidade-mover" id="mover-barra"
+        aria-label="Mover barra de acessibilidade">
+        <span>✥</span>
+        <span>Mover</span>
+    </button>
+
+    <button id="ativar-libras" aria-label="Ativar tradução em Libras"
+        title="Libras">
+        🤟
+    </button>
+
+    <button id="ler-pagina" aria-label="Ler conteúdo da página"
+        title="Leitura em voz alta">
+        🔊
+    </button>
+
+    <button id="alto-contraste" aria-label="Ativar alto contraste"
+        title="Alto contraste">
+        ◉
+    </button>
+
+    <button id="fechar-acessibilidade" aria-label="Fechar barra"
+        title="Fechar">
+        ✖
+    </button>
+
+</div>
+
+<button id="abrir-acessibilidade" aria-label="Abrir acessibilidade"
+    title="Abrir acessibilidade">
+    ♿
+</button>
+
+<!-- Plugin de tradução em Libras -->
+<div vw class="enabled">
+    <div vw-access-button class="active"></div>
+    <div vw-plugin-wrapper>
+        <div class="vw-plugin-top-wrapper"></div>
+    </div>
+</div>
+
+<script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
+<script>
+    new window.VLibras.Widget('https://vlibras.gov.br/app');
+</script>
+
+<script src="js/acessibilidade.js"></script>
+
   <script src="js/comum.js"></script>
   <script src="js/contato.js"></script>
 </body>

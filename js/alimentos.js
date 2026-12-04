@@ -82,7 +82,7 @@ formulario.addEventListener("submit", (evento) => {
   }
 
   const item = alimentoEscolhido();
-  const despensa = lerDespensa();
+  const despensa = lerDespensa(); 
 
   despensa.push({
     id: crypto.randomUUID(),
@@ -165,10 +165,14 @@ function exibirDespensa() {
   const despensa = lerDespensa();
   const termoBusca = busca.value.trim().toLowerCase();
 
-  const filtrados = despensa
-    .filter((item) => item.nome.toLowerCase().includes(termoBusca))
-    .filter((item) => !filtroCategoria.value || item.categoria === filtroCategoria.value)
-    .sort((a, b) => new Date(a.validade) - new Date(b.validade)); // quem vence primeiro aparece primeiro
+  const filtrados = despensa.filter((item) => {
+    const nomeCombina = item.nome.toLowerCase().includes(termoBusca);
+    const categoriaCombina = !filtroCategoria.value || item.categoria === filtroCategoria.value;
+    return nomeCombina && categoriaCombina;
+  });
+
+  // Ordena pela data: os alimentos que vencem primeiro aparecem no topo.
+  filtrados.sort((a, b) => new Date(a.validade) - new Date(b.validade));
 
   listaAlimentos.innerHTML = filtrados.map(criarCartao).join("");
 

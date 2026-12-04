@@ -4,6 +4,8 @@
    (usa comum.js e dados.js)
    ===================================================================== */
 
+exigirLogin();
+
 const formulario = document.querySelector("#formulario-lista");
 const categoriaItem = document.querySelector("#categoria-item");
 const campoItem = document.querySelector("#item");
@@ -93,8 +95,10 @@ formulario.addEventListener("submit", (evento) => {
   const lista = lerLista();
 
   // Se o mesmo item (mesma categoria e unidade) já está na lista, só soma a quantidade
-  const itemExistente = lista.find(
-    (item) => item.nome === nome && item.categoria === categoria && item.unidade === unidade
+  const itemExistente = lista.find((item) =>
+    item.nome === nome &&
+    item.categoria === categoria &&
+    item.unidade === unidade
   );
 
   if (itemExistente) {
