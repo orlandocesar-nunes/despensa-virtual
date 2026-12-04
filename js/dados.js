@@ -140,4 +140,37 @@ const receitas = [
       "Cozinhe até os legumes ficarem macios e o frango completamente cozido."
     ]
   }
+
+  ,
+  {
+    id: 6,
+    nome: "Carne bovina com tomate e batata",
+    ingredientes: ["Carne bovina", "Tomate", "Batata"],
+    imagem: "assets/receitas/receita-6.png",
+    descricao: "Uma refeição simples com carne bovina e vegetais da despensa.",
+    preparo: [
+      "Corte a carne bovina em tiras ou cubos.",
+      "Descasque e corte a batata em pedaços pequenos.",
+      "Pique o tomate.",
+      "Aqueça uma panela com um fio de óleo e doure a carne.",
+      "Adicione a batata, o tomate, sal e os temperos de sua preferência.",
+      "Acrescente um pouco de água, tampe a panela e cozinhe até a batata ficar macia e a carne completamente cozida."
+    ]
+  },
+  {
+    id: 7,
+    nome: "Panqueca de banana com ovo",
+    ingredientes: ["Banana", "Ovo"],
+    imagem: "assets/receitas/receita-7.png",
+    descricao: "Uma panqueca prática feita com apenas banana e ovos.",
+    preparo: [
+      "Amasse bem a banana com um garfo.",
+      "Quebre os ovos em um recipiente e bata.",
+      "Misture os ovos batidos com a banana amassada.",
+      "Aqueça uma frigideira antiaderente em fogo baixo.",
+      "Despeje pequenas porções da massa na frigideira.",
+      "Quando a parte de baixo estiver firme, vire com cuidado e doure o outro lado."
+    ]
+  }
+
 ];

@@ -23,8 +23,14 @@
         <div class="slide" role="group" aria-roledescription="slide" aria-label="2 de 3">
           <img src="assets/receitas/receita-2.png" alt="Salada colorida com frutas e verduras" class="imagem-carrossel">
         </div>
-        <div class="slide" role="group" aria-roledescription="slide" aria-label="3 de 3">
+        <div class="slide" role="group" aria-roledescription="slide" aria-label="3 de 5">
           <img src="assets/receitas/receita-3.png" alt="Omelete com vegetais e queijo" class="imagem-carrossel">
+        </div>
+        <div class="slide" role="group" aria-roledescription="slide" aria-label="4 de 5">
+          <img src="assets/receitas/receita-6.png" alt="Carne bovina refogada com tomate e cebola" class="imagem-carrossel">
+        </div>
+        <div class="slide" role="group" aria-roledescription="slide" aria-label="5 de 5">
+          <img src="assets/receitas/receita-7.png" alt="Panquecas de banana com ovo" class="imagem-carrossel">
         </div>
       </div>
 
@@ -35,6 +41,8 @@
         <button type="button" class="indicador ativo" aria-label="Ir para a receita 1"></button>
         <button type="button" class="indicador" aria-label="Ir para a receita 2"></button>
         <button type="button" class="indicador" aria-label="Ir para a receita 3"></button>
+        <button type="button" class="indicador" aria-label="Ir para a receita 4"></button>
+        <button type="button" class="indicador" aria-label="Ir para a receita 5"></button>
       </div>
     </section>
 
@@ -56,57 +64,6 @@
   <dialog id="modal-receita" class="modal-receita" aria-labelledby="titulo-modal-receita"></dialog>
 
   <footer class="rodape" id="rodape"></footer>
-
-  <!-- Barra de acessibilidade -->
-<div class="barra-acessibilidade" id="barra-acessibilidade">
-
-    <button class="acessibilidade-mover" id="mover-barra"
-        aria-label="Mover barra de acessibilidade">
-        <span>✥</span>
-        <span>Mover</span>
-    </button>
-
-    <button id="ativar-libras" aria-label="Ativar tradução em Libras"
-        title="Libras">
-        🤟
-    </button>
-
-    <button id="ler-pagina" aria-label="Ler conteúdo da página"
-        title="Leitura em voz alta">
-        🔊
-    </button>
-
-    <button id="alto-contraste" aria-label="Ativar alto contraste"
-        title="Alto contraste">
-        ◉
-    </button>
-
-    <button id="fechar-acessibilidade" aria-label="Fechar barra"
-        title="Fechar">
-        ✖
-    </button>
-
-</div>
-
-<button id="abrir-acessibilidade" aria-label="Abrir acessibilidade"
-    title="Abrir acessibilidade">
-    ♿
-</button>
-
-<!-- Plugin de tradução em Libras -->
-<div vw class="enabled">
-    <div vw-access-button class="active"></div>
-    <div vw-plugin-wrapper>
-        <div class="vw-plugin-top-wrapper"></div>
-    </div>
-</div>
-
-<script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
-<script>
-    new window.VLibras.Widget('https://vlibras.gov.br/app');
-</script>
-
-<script src="js/acessibilidade.js"></script>
 
   <script src="js/comum.js"></script>
   <script src="js/dados.js"></script>
